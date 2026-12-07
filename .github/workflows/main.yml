@@ -13,9 +13,11 @@ jobs:
     steps:
       - name: Download RE5Builder
         run: |
-          $releases = Invoke-RestMethod -Uri "https://github.com"
-          $asset = $releases.assets | Where-Object { $_.name -eq "RE5Builder_0.2_windows-x64.zip" } | Select-Object -First 1
-          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "RE5Builder.zip"
+          $html = (Invoke-WebRequest -Uri "https://github.com" -UseBasicParsing).Content
+          $match = [regex]::Match($html, 'href="([^"]*RE5Builder[^"]*\.zip)"')
+          $url = "https://github.com" + $match.Groups[1].Value
+          Write-Host "Found URL: $url"
+          Invoke-WebRequest -Uri $url -OutFile "RE5Builder.zip"
           Expand-Archive -Path "RE5Builder.zip" -DestinationPath "builder"
 
       - name: Check Builder Files & Help
