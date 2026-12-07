@@ -4,28 +4,23 @@ on:
   workflow_dispatch:
     inputs:
       exe_url:
-        description: 'Direct Download Link for re5dx9.clean.exe'
+        description: 'Direct Download Link for re5dx9.exe'
         required: true
 
 jobs:
   build:
     runs-on: windows-latest
     steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
       - name: Download RE5Builder
         run: |
-          Invoke-WebRequest -Uri "https://github.com" -OutFile "RE5Builder.zip"
+          curl.exe -L "https://github.com" -o "RE5Builder.zip"
           Expand-Archive -Path "RE5Builder.zip" -DestinationPath "builder"
 
-      - name: Download re5dx9.clean.exe
+      - name: Check Builder Files & Help
         run: |
-          Invoke-WebRequest -Uri "${{ github.event.inputs.exe_url }}" -OutFile "re5dx9.clean.exe"
-
-      - name: Generate Game Code
-        run: |
-          .\builder\re5-pipeline.exe --exe "re5dx9.clean.exe" --out "RE5-codigo.zip"
-
-      - name: Upload Game Code Zip
-        uses: actions/upload-artifact@v4
-        with:
-          name: RE5-codigo
-          path: RE5-codigo.zip
+          Get-ChildItem -Path "builder" -Recurse
+          $exe = Get-ChildItem -Path "builder" -Filter "re5-pipeline.exe" -Recurse | Select-Object -First 1
+          & $exe.FullName --help
