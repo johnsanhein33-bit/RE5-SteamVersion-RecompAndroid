@@ -1,0 +1,31 @@
+name: Build RE5 Game Code
+
+on:
+  workflow_dispatch:
+    inputs:
+      exe_url:
+        description: 'Direct Download Link for re5dx9.clean.exe'
+        required: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Download RE5Builder
+        run: |
+          Invoke-WebRequest -Uri "https://github.com" -OutFile "RE5Builder.zip"
+          Expand-Archive -Path "RE5Builder.zip" -DestinationPath "builder"
+
+      - name: Download re5dx9.clean.exe
+        run: |
+          Invoke-WebRequest -Uri "${{ github.event.inputs.exe_url }}" -OutFile "re5dx9.clean.exe"
+
+      - name: Generate Game Code
+        run: |
+          .\builder\re5-pipeline.exe --exe "re5dx9.clean.exe" --out "RE5-codigo.zip"
+
+      - name: Upload Game Code Zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: RE5-codigo
+          path: RE5-codigo.zip
