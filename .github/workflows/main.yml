@@ -11,11 +11,10 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Download RE5Builder Automatically
+      - name: Download RE5Builder
         run: |
-          $release = Invoke-RestMethod -Uri "https://github.com"
-          $asset = $release.assets | Where-Object { $_.name -like "*Builder*.zip" -or $_.name -like "*windows*.zip" } | Select-Object -First 1
-          Write-Host "Downloading: $($asset.name) from $($asset.browser_download_url)"
+          $releases = Invoke-RestMethod -Uri "https://github.com"
+          $asset = $releases.assets | Where-Object { $_.name -eq "RE5Builder_0.2_windows-x64.zip" } | Select-Object -First 1
           Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "RE5Builder.zip"
           Expand-Archive -Path "RE5Builder.zip" -DestinationPath "builder"
 
