@@ -3,25 +3,36 @@ name: Build RE5 Game Code
 on:
   workflow_dispatch:
     inputs:
+      builder_url:
+        description: 'Pixeldrain Link for RE5Builder_0.2_windows-x64.zip'
+        required: true
       exe_url:
-        description: 'Direct Download Link for re5dx9.exe'
+        description: 'Pixeldrain Link for re5dx9.exe'
         required: true
 
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Download RE5Builder
+      - name: Download Builder and Game Exe
         run: |
-          $html = (Invoke-WebRequest -Uri "https://github.com" -UseBasicParsing).Content
-          $match = [regex]::Match($html, 'href="([^"]*RE5Builder[^"]*\.zip)"')
-          $url = "https://github.com" + $match.Groups[1].Value
-          Write-Host "Found URL: $url"
-          Invoke-WebRequest -Uri $url -OutFile "RE5Builder.zip"
+          $bUrl = "${{ github.event.inputs.builder_url }}" -replace "/u/", "/api/file/"
+          $eUrl = "${{ github.event.inputs.exe_url }}" -replace "/u/", "/api/file/"
+          Invoke-WebRequest -Uri $bUrl -OutFile "RE5Builder.zip"
+          Invoke-WebRequest -Uri $eUrl -OutFile "re5dx9.clean.exe"
           Expand-Archive -Path "RE5Builder.zip" -DestinationPath "builder"
 
-      - name: Check Builder Files & Help
+      - name: Generate RE5 Game Code
         run: |
-          Get-ChildItem -Path "builder" -Recurse
-          $exe = Get-ChildItem -Path "builder" -Filter "re5-pipeline.exe" -Recurse | Select-Object -First 1
-          & $exe.FullName --help
+          $pipeline = Get-ChildItem -Path "builder" -Filter "re5-pipeline.exe" -Recurse | Select-Object -First 1
+          $bDir = $pipeline.DirectoryName
+          Set-Location $bDir
+          & $pipeline.FullName --help
+          & $pipeline.FullName --exe "$env:GITHUB_WORKSPACE\re5dx9.clean.exe" --out "$env:GITHUB_WORKSPACE\RE5-codigo.zip"
+
+      - name: Upload RE5-codigo.zip
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RE5-codigo
+          path: RE5-codigo.zip
