@@ -27,11 +27,9 @@ jobs:
           $pipeline = Get-ChildItem -Path "builder" -Filter "re5-pipeline.exe" -Recurse | Select-Object -First 1
           $bDir = $pipeline.DirectoryName
           Set-Location $bDir
-          & $pipeline.FullName --help
-          & $pipeline.FullName --exe "$env:GITHUB_WORKSPACE\re5dx9.clean.exe" --out "$env:GITHUB_WORKSPACE\RE5-codigo.zip"
+          & $pipeline.FullName build --exe "$env:GITHUB_WORKSPACE\re5dx9.clean.exe" --out "$env:GITHUB_WORKSPACE\RE5-codigo.zip"
 
       - name: Upload RE5-codigo.zip
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: RE5-codigo
